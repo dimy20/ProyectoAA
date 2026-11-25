@@ -1,5 +1,7 @@
 import geopandas as gpd
 import folium
+import matplotlib.colors as mcolors
+import matplotlib.pyplot as plt
 import sys
 
 def _is_notebook():
@@ -106,5 +108,40 @@ def show_nearest_stations(centroides: gpd.GeoSeries, stations_gdf: gpd.GeoDataFr
         return m
 
     out_path = "nearest_stations_map.html"
+    m.save(out_path)
+    print(f"Map saved to {out_path}")
+
+def show_points_by_group(
+    gdf: gpd.GeoDataFrame,
+    group_key: str = "grupo_nombre",
+    popup_cols: tuple[str, ...] = ("tipo",),
+    cmap: str = "tab20",
+):
+    """Un punto por ubicacion, coloreado por grupo; el popup muestra group_key y popup_cols."""
+    gdf = gdf.to_crs(4326)
+    groups = gdf[group_key].unique()
+    gdf = gdf.drop_duplicates(subset="geometry")
+
+    palette = plt.get_cmap(cmap)
+    colors = {g: mcolors.to_hex(palette(i % palette.N)) for i, g in enumerate(groups)}
+
+    center = [gdf.geometry.y.mean(), gdf.geometry.x.mean()]
+    m = folium.Map(location=center, zoom_start=7)
+
+    for _, row in gdf.iterrows():
+        popup = "<br>".join(str(row[c]) for c in (group_key, *popup_cols))
+        folium.CircleMarker(
+            location=[row.geometry.y, row.geometry.x],
+            radius=6,
+            color=colors[row[group_key]],
+            fill=True,
+            fill_opacity=0.8,
+            popup=popup,
+        ).add_to(m)
+
+    if _is_notebook():
+        return m
+
+    out_path = "points_by_group_map.html"
     m.save(out_path)
     print(f"Map saved to {out_path}")

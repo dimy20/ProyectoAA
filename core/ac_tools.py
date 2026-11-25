@@ -40,6 +40,17 @@ def dist_punto_pixeles(p, lat_pixels, lon_pixels):
     return d2
 
 
+# metros por grado de latitud: pasa la distancia angular de dist_punto_pixeles a metros
+METROS_POR_GRADO = 111_320
+
+
+def pixel_mas_cercano(p, lat_pixels, lon_pixels):
+    """(i, j, dist_m): fila y columna del pixel mas cercano a p (con "lat" y "lon") y su distancia en metros."""
+    d2 = dist_punto_pixeles(p, lat_pixels, lon_pixels)
+    i, j = np.unravel_index(np.nanargmin(d2), d2.shape)
+    return i, j, float(np.sqrt(d2[i, j]) * METROS_POR_GRADO)
+
+
 def scene_box(points: pd.DataFrame, margin: float) -> list:
     return [points["lat"].min() - margin, points["lon"].min() - margin,
             points["lat"].max() + margin, points["lon"].max() + margin]

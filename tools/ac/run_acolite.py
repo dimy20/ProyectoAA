@@ -70,6 +70,7 @@ sys.path.insert(0, str(ROOT))
 import acolite as ac  # noqa: E402
 from core.s3 import DEFAULT_BUCKET, get_s3_client
 from core.ac_tools import scene_box, split_points
+from core.cdse import scene_key
 
 
 load_dotenv()
@@ -168,14 +169,6 @@ def download_safe_retry(name: str, product_id: str, safe_dir: Path) -> Path:
                 raise
             print(f"  download failed ({e}), retry {attempt}/{DOWNLOAD_RETRIES - 1}")
             time.sleep(10 * attempt)
-
-
-def scene_key(pass_id: str) -> tuple:
-    """(satellite, sensing time, tile). The same acquisition can be reprocessed later,
-    which changes the processing baseline / processing time in the product name, so
-    matching on the full name misses some scenes."""
-    p = pass_id.split("_")
-    return p[0], p[2], p[5]
 
 
 def load_matchups(path: Path) -> pd.DataFrame:

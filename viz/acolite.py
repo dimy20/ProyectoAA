@@ -5,6 +5,8 @@ import numpy as np
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Rectangle
 
+from core.ac_tools import pixel_mas_cercano
+
 BITS = {1: "NO_AGUA", 2: "CIRRUS", 4: "MUY_BRILLANTE", 8: "REFL_NEGATIVA", 16: "FUERA_ESCENA", 32: "MIXTO", 64: "SOMBRA"}
 
 
@@ -18,11 +20,6 @@ def color_natural(dl):
     rgb = np.dstack([banda(dl, "rhot", 665), banda(dl, "rhot", 560), banda(dl, "rhot", 492)])
     lo, hi = np.nanpercentile(rgb, [2, 98])
     return np.clip((rgb - lo) / (hi - lo), 0, 1)
-
-
-def pixel_mas_cercano(dl, lat, lon):
-    d2 = (dl["lat"].values - lat) ** 2 + ((dl["lon"].values - lon) * np.cos(np.radians(lat))) ** 2
-    return np.unravel_index(np.nanargmin(d2), d2.shape), float(np.sqrt(d2.min()) * 111_320)
 
 
 def visualizar_ventana(r, w, i, j, *, causa="", idx="", pass_id="", grupo_nombre="",
@@ -99,7 +96,7 @@ def visualizar_cirrus(dl, w, pts, *, titulo="", pass_id="", mostrar=True):
     axs[2].set_title("l2_flags: 0 bueno | 1 cirrus | 2 cirrus+brillante | 3 otro")
     for ax in axs:
         for _, p in pts.iterrows():
-            (i, j), dist = pixel_mas_cercano(dl, p["lat"], p["lon"])
+            i, j, dist = pixel_mas_cercano(p, dl["lat"].values, dl["lon"].values)
             if dist < 30:
                 ax.plot(j, i, "c+", ms=10)
         ax.axis("off")

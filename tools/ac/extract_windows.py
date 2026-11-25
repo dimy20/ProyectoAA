@@ -32,8 +32,9 @@ import pandas as pd
 from dotenv import load_dotenv
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from core.ac_tools import dist_punto_pixeles, open_l2w
+from core.ac_tools import open_l2w, pixel_mas_cercano
 from core.s3 import DEFAULT_BUCKET, get_s3_client
+from core.ventanas import BANDAS, ESTADISTICAS, INDICES, calcular_ventana
 
 load_dotenv()
 
@@ -41,15 +42,16 @@ DATA = Path("data")
 ACOLITE_SAVE_DIR = DATA / "acolite"
 OUT_FILE = DATA / "nuevos" / "matchups_ventanas.csv"
 
-PIXEL_BUENO = 0
 MIN_PIXELS_VALIDOS = 5
-half = 2
+DEFAULT_WINDOW_SIZE = 5
+#half = 2
 # un pixel mide 20 m: si el pixel mas cercano esta mas lejos que esto, el punto no esta en ese L2W
 MAX_DIST_PIXEL_M = 30
 
-band_names = ["B02", "B03", "B04", "B05", "B06", "B07"]
-index_names = ["ndci", "tres_bandas", "combinado", "green_rededge", "green_red", "mci"]
-stats_names = ["mean", "median", "iqr", "std"]
+# bandas, indices y estadisticas del CSV: se definen junto al calculo, en core.ventanas
+band_names = BANDAS
+index_names = INDICES
+stats_names = ESTADISTICAS
 
 def download_pass_id_files(pass_id_prefix, s3, bucket):
     """Baja los L2W.nc de la escena y devuelve sus paths locales (vacio si la escena no tiene resultado).
@@ -86,7 +88,7 @@ def download_pass_id_files(pass_id_prefix, s3, bucket):
 
     return sorted(pass_id_save_path.glob("**/*L2W.nc"))
 
-def procesar_escena(puntos, pass_id, s3, bucket, prefixes):
+def procesar_escena(puntos, pass_id, s3, bucket, prefixes, window_size, min_pixels):
     mask_escena = puntos["pass_id"] == pass_id
     puntos_escena = puntos[mask_escena]
 
@@ -106,93 +108,24 @@ def procesar_escena(puntos, pass_id, s3, bucket, prefixes):
         # parte (L2W) con el pixel mas cercano a p
         mejor = None
         for dl in productos:
-            d2 = dist_punto_pixeles(p, dl["lat"].values, dl["lon"].values)
-            i, j = np.unravel_index(np.nanargmin(d2), d2.shape)
-            if mejor is None or d2[i, j] < mejor[0]:
-                mejor = (d2[i, j], i, j, dl)
-        d2_min, i, j, dl = mejor
-
-        # pasamos a metros
-        dist_m = float(np.sqrt(d2_min) * 111_320)
+            i, j, dist_m = pixel_mas_cercano(p, dl["lat"].values, dl["lon"].values)
+            if mejor is None or dist_m < mejor[0]:
+                mejor = (dist_m, i, j, dl)
+        dist_m, i, j, dl = mejor
 
         # si la parte donde cae el punto no tiene L2W, el mas cercano es el de otra parte
         if dist_m > MAX_DIST_PIXEL_M:
             puntos.loc[idx, "sin_resultado"] = True
             continue
 
-        flags = dl["l2_flags"]
-        num_rows, num_cols = flags.shape
-
-        # el slice es la ventana al rededor del punto (i, j)
-        sl = (slice(max(i - half, 0), min(i + half + 1, num_rows)),
-              slice(max(j - half, 0), min(j + half + 1, num_cols)))
-
-        mask_ventana = flags.values[sl] == PIXEL_BUENO
-        # l2_flags == 0 no garantiza que las bandas sean finitas
-        for banda in band_names:
-            mask_ventana &= np.isfinite(dl[banda].values[sl])
-        buenos = mask_ventana.sum()
-
-        if buenos < MIN_PIXELS_VALIDOS:
+        resultado = calcular_ventana(dl, i, j, window_size, min_pixels)
+        if resultado is None:
             puntos.loc[idx, "pocos_pixeles_buenos"] = True
             continue
 
-        # stats de cada banda
-
-        for banda in band_names:
-            ventana = dl[banda].values[sl]
-            ventana = ventana[mask_ventana]
-
-            q25, q75 = np.percentile(ventana, [25, 75]) #
-            media = float(np.mean(ventana))
-            mediana = float(np.median(ventana))
-            iqr = float(q75 - q25)
-            std = float(np.std(ventana))
-
-            cols = [f"{banda}_{s}" for s in stats_names]
-            puntos.loc[idx, cols] = [media, mediana, iqr, std]
-
-        # indices
-
-        B02 = dl["B02"].values[sl][mask_ventana]
-        B03 = dl["B03"].values[sl][mask_ventana]
-        B04 = dl["B04"].values[sl][mask_ventana]
-        B05 = dl["B05"].values[sl][mask_ventana]
-        B06 = dl["B06"].values[sl][mask_ventana]
-        B07 = dl["B07"].values[sl][mask_ventana]
-
-        L4, L5, L6 = 665, 705, 740
-        ndci = (B05 - B04) / (B05 + B04)
-        tres_bandas = B07 * (0.1 * B04 - 0.1 * B05)
-        combinado = B05 * (B06 + B04) / B02
-        green_rededge = B03 / B06
-        green_red = B03 / B04
-        MCI = B05 - (B04 + (B06 - B04) * ((L5 - L4) / (L6 - L4)))
-
-        indices = {
-            "ndci": ndci,
-            "tres_bandas": tres_bandas,
-            "combinado": combinado,
-            "green_rededge":  green_rededge,
-            "green_red": green_red,
-            "mci": MCI
-        }
-
-        puntos.loc[idx, "indices_no_finitos"] = any(
-            not np.isfinite(valores).all() for valores in indices.values()
-        )
-
-        for nombre, valores in indices.items():
-            q25, q75 = np.percentile(valores, [25, 75])
-            media = float(np.mean(valores))
-            mediana = float(np.median(valores))
-            iqr = float(q75 - q25)
-            std = float(np.std(valores))
-
-            cols = [f"{nombre}_{s}" for s in stats_names]
-            puntos.loc[idx, cols] = [media, mediana, iqr, std]
-            if not np.isfinite([media, mediana, iqr, std]).all():
-                puntos.loc[idx, "indices_no_finitos"] = True
+        valores, indices_no_finitos = resultado
+        puntos.loc[idx, list(valores)] = list(valores.values())
+        puntos.loc[idx, "indices_no_finitos"] = indices_no_finitos
 
 
 def load_matchups(path: Path) -> pd.DataFrame:
@@ -240,6 +173,8 @@ def main():
     parser.add_argument("--prefix", nargs="+", default=["acolite"], help="prefijos de s3 donde buscar cada escena, en orden de prioridad")
     parser.add_argument("--only", default=None, help="solo los pass_id que contienen este texto")
     parser.add_argument("--limit", type=int, default=None, help="solo las primeras N escenas")
+    parser.add_argument("--window-size", type=int, default=DEFAULT_WINDOW_SIZE, help="Tamanio de la ventana de pixeles")
+    parser.add_argument("--min-pixels", type=int, default=MIN_PIXELS_VALIDOS, help="Minimo numero de pixeles buenos")
     args = parser.parse_args()
 
     try:
@@ -264,7 +199,7 @@ def main():
     s3 = get_s3_client()
     for n, pass_id in enumerate(pass_ids, 1):
         print(f"[{n}/{len(pass_ids)}] {pass_id}")
-        procesar_escena(puntos, pass_id, s3, args.bucket, args.prefix)
+        procesar_escena(puntos, pass_id, s3, args.bucket, args.prefix, args.window_size, args.min_pixels)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     puntos.to_csv(args.out, index_label="matchup_index")

@@ -21,3 +21,10 @@ notebooks/09_acolite/acolite-output
 # Scripts de datos; la regla data anterior excluye directorios con ese nombre.
 !tools/data/
 !tools/data/*.py
+*.joblib
+*.png
+*.pdf
+*.txt
+apoyo
+analisis_diagnostico
+modelos-belen

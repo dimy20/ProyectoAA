@@ -1,0 +1,14 @@
+{
+  "modelo": "mdn",
+  "combinacion": "indices",
+  "ambito": "todo",
+  "cuerpo": "todo",
+  "archivo_modelo": "modelos_entrega3/mdn/indices/todo/mdn_todo.joblib",
+  "mejores_parametros": {
+    "mdn__hidden": 16,
+    "mdn__lr": 0.001,
+    "mdn__n_mix": 3,
+    "mdn__n_models": 3,
+    "mdn__weight_decay": 0.1
+  }
+}

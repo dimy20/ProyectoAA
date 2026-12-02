@@ -1,0 +1,19 @@
+{
+  "modelo": "rf_smoter",
+  "combinacion": "indices_clima48",
+  "ambito": "por_cuerpo",
+  "cuerpo": "embalse",
+  "archivo_modelo": "modelos_entrega3/rf_smoter/indices_clima48/por_cuerpo/rf_smoter_embalse.joblib",
+  "mejores_parametros": {
+    "smoter__kw_args": {
+      "k": 3,
+      "rel_coef": 1.5,
+      "samp_method": "extreme"
+    },
+    "rf__n_estimators": 500,
+    "rf__min_samples_leaf": 1,
+    "rf__max_samples": 0.7,
+    "rf__max_features": 0.5,
+    "rf__max_depth": 5
+  }
+}

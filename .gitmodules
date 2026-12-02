@@ -1,3 +1,6 @@
 [submodule "external/acolite"]
 	path = external/acolite
 	url = https://github.com/acolite/acolite
+[submodule "water-watch"]
+	path = water-watch
+	url = https://git.utec.edu.uy/proyecto-ing-datos-eb/water-watch.git

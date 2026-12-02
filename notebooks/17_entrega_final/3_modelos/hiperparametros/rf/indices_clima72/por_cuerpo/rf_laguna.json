@@ -1,0 +1,14 @@
+{
+  "modelo": "rf",
+  "combinacion": "indices_clima72",
+  "ambito": "por_cuerpo",
+  "cuerpo": "laguna",
+  "archivo_modelo": "modelos_entrega3/rf/indices_clima72/por_cuerpo/rf_laguna.joblib",
+  "mejores_parametros": {
+    "rf__max_depth": null,
+    "rf__max_features": 1.0,
+    "rf__max_samples": null,
+    "rf__min_samples_leaf": 1,
+    "rf__n_estimators": 500
+  }
+}

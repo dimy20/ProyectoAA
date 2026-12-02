@@ -1,0 +1,14 @@
+{
+  "modelo": "rf",
+  "combinacion": "indices_clima72",
+  "ambito": "todo",
+  "cuerpo": "todo",
+  "archivo_modelo": "modelos_entrega3/rf/indices_clima72/todo/rf_todo.joblib",
+  "mejores_parametros": {
+    "rf__max_depth": 10,
+    "rf__max_features": 1.0,
+    "rf__max_samples": 0.7,
+    "rf__min_samples_leaf": 2,
+    "rf__n_estimators": 200
+  }
+}

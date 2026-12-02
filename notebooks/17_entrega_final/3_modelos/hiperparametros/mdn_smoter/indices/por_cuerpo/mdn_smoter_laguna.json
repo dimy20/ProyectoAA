@@ -1,0 +1,19 @@
+{
+  "modelo": "mdn_smoter",
+  "combinacion": "indices",
+  "ambito": "por_cuerpo",
+  "cuerpo": "laguna",
+  "archivo_modelo": "modelos_entrega3/mdn_smoter/indices/por_cuerpo/mdn_smoter_laguna.joblib",
+  "mejores_parametros": {
+    "smoter__kw_args": {
+      "k": 5,
+      "rel_coef": 0.5,
+      "samp_method": "extreme"
+    },
+    "mdn__weight_decay": 0.1,
+    "mdn__n_models": 3,
+    "mdn__n_mix": 5,
+    "mdn__lr": 0.001,
+    "mdn__hidden": 64
+  }
+}

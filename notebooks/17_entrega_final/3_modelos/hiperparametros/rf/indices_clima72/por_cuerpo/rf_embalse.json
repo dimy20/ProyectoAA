@@ -1,0 +1,14 @@
+{
+  "modelo": "rf",
+  "combinacion": "indices_clima72",
+  "ambito": "por_cuerpo",
+  "cuerpo": "embalse",
+  "archivo_modelo": "modelos_entrega3/rf/indices_clima72/por_cuerpo/rf_embalse.joblib",
+  "mejores_parametros": {
+    "rf__max_depth": 10,
+    "rf__max_features": 0.3,
+    "rf__max_samples": 0.7,
+    "rf__min_samples_leaf": 4,
+    "rf__n_estimators": 500
+  }
+}

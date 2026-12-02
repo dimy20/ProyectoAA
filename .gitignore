@@ -28,3 +28,5 @@ notebooks/09_acolite/acolite-output
 apoyo
 analisis_diagnostico
 modelos-belen
+archivo_local/
+*.egg-info/

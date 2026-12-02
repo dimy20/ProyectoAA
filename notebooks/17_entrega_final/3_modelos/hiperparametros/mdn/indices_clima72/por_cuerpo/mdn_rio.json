@@ -1,0 +1,14 @@
+{
+  "modelo": "mdn",
+  "combinacion": "indices_clima72",
+  "ambito": "por_cuerpo",
+  "cuerpo": "rio",
+  "archivo_modelo": "modelos_entrega3/mdn/indices_clima72/por_cuerpo/mdn_rio.joblib",
+  "mejores_parametros": {
+    "mdn__hidden": 64,
+    "mdn__lr": 0.003,
+    "mdn__n_mix": 2,
+    "mdn__n_models": 3,
+    "mdn__weight_decay": 0.1
+  }
+}

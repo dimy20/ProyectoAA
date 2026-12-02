@@ -1,0 +1,19 @@
+{
+  "modelo": "mdn_smoter",
+  "combinacion": "indices_clima48",
+  "ambito": "por_cuerpo",
+  "cuerpo": "costero",
+  "archivo_modelo": "modelos_entrega3/mdn_smoter/indices_clima48/por_cuerpo/mdn_smoter_costero.joblib",
+  "mejores_parametros": {
+    "smoter__kw_args": {
+      "k": 3,
+      "rel_coef": 0.5,
+      "samp_method": "extreme"
+    },
+    "mdn__weight_decay": 0.1,
+    "mdn__n_models": 3,
+    "mdn__n_mix": 2,
+    "mdn__lr": 0.003,
+    "mdn__hidden": 16
+  }
+}

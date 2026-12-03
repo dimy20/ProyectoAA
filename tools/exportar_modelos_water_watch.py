@@ -1,7 +1,7 @@
 """Exporta a water-watch el mejor modelo de cada tipo de cuerpo de agua (entrega 3).
 
-Lee los .joblib de notebooks/17_entrega_final/3_modelos/modelos_entrega3 (los elegidos en
-5_prueba/prueba_modelos_elegidos.ipynb), los vuelve a guardar como Pipeline de sklearn
+Lee los .joblib de notebooks/14_modelos/1_entrenamiento/modelos_entrega3 (los elegidos en
+3_prueba/prueba_modelos_elegidos.ipynb), los vuelve a guardar como Pipeline de sklearn
 (los de SMOTER se guardaron como Pipeline de imblearn, ya sin el paso smoter; así el dashboard no
 depende de imblearn ni smogn) y escribe el .json que lee water-watch/streamlit/modelo_chla.py.
 
@@ -18,7 +18,7 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 
 RAIZ = Path(__file__).resolve().parents[1]
-MODELOS_ENTREGA = RAIZ / "notebooks/17_entrega_final/3_modelos"
+MODELOS_ENTREGA = RAIZ / "notebooks/14_modelos/1_entrenamiento"
 sys.path.insert(0, str(MODELOS_ENTREGA))  # mdn_tabular, para deserializar los MDN
 
 PESOS = MODELOS_ENTREGA / "modelos_entrega3"

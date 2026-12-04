@@ -1,4 +1,4 @@
-# ProyectoAA: estimación de clorofila-a en cuerpos de agua de Uruguay
+# Estimación de clorofila-a en cuerpos de agua de Uruguay
 
 Estimación de la concentración de clorofila-a (Chl-a) a partir de imágenes **Sentinel-2/MSI** corregidas atmosféricamente con **ACOLITE** y de variables meteorológicas de estaciones **INIA**, mediante modelos de regresión sobre `log10(Chl-a)` (**Random Forest** y **Mixture Density Network**), con un modelo por tipo de cuerpo de agua: río, laguna, embalse y costero.
 

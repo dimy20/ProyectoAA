@@ -227,11 +227,12 @@ Todo está en `notebooks/14_modelos/`, con un notebook por combinación:
 
 `tools/exportar_modelos_water_watch.py` toma los modelos elegidos en `notebooks/14_modelos/1_entrenamiento/modelos_entrega3/`, los guarda como `Pipeline` de scikit-learn sin el paso de SMOTER (que solo interviene al entrenar) y escribe en `water-watch/modelos/` el `.joblib` y el `.json` que lee el dashboard. Las entradas de la demo (puntos fijos × semanas de 2026) se preparan en `notebooks/16_demo/`.
 
-## Decisiones metodológicas y limitaciones
+## Autores
+
+ - Enzo Escobar (dimy20)
+ - Belen Pereira (belu-uli).
 
 ## Créditos y licencias
-
-Autores: Enzo Escobar (dimy20) y Belen Pereira (belu-uli).
 
 Referencia base: Barreneche et al. (2023).
 

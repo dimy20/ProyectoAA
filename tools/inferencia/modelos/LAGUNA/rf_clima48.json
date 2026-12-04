@@ -1,0 +1,24 @@
+{
+  "nombre": "Random Forest · índices + clima 48 h",
+  "formato": "sklearn",
+  "target": "log10(chla)",
+  "variables": [
+    "B02_median",
+    "B03_median",
+    "B04_median",
+    "B05_median",
+    "B06_median",
+    "B07_median",
+    "ndci_median",
+    "tres_bandas_median",
+    "combinado_median",
+    "green_rededge_median",
+    "green_red_median",
+    "mci_median",
+    "temperatura_maxima_48",
+    "temperatura_minima_48",
+    "pluviometro_48",
+    "estacion"
+  ],
+  "origen": "rf/indices_clima48/por_cuerpo/rf_laguna.joblib"
+}

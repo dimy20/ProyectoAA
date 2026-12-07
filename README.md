@@ -230,7 +230,7 @@ Todo está en `notebooks/14_modelos/`, con un notebook por combinación:
 ## Autores
 
  - Enzo Escobar (dimy20)
- - Belen Pereira (belu-uli).
+ - Belén Pereira (belu-uli).
 
 ## Créditos y licencias
 
